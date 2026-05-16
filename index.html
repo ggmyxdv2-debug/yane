@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 สำหรับยาเนะ</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #4dabf7;
+    --soft-pink: #a5d8ff;
+    --peach: #74c0fc;
+    --yellow: #e7f5ff;
+    --mint: #99e9f2;
+    --lavender: #a9e3fb;
+    --bg: #f0f8ff;
+    --card: #ffffff;
+    --text: #1a3a4a;
+    --shadow: 0 8px 32px rgba(77,171,247,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Mitr', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Floating background blobs */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #a5d8ff55 0%, transparent 70%);
+    top: -100px; left: -100px;
+    animation: float1 8s ease-in-out infinite;
+  }
+  body::after {
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, #bac8ff44 0%, transparent 70%);
+    bottom: -80px; right: -80px;
+    animation: float2 10s ease-in-out infinite;
+  }
+
+  @keyframes float1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,20px)} }
+  @keyframes float2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,-30px)} }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: slideDown 0.7s ease;
+  }
+  .header-emoji { font-size: 3rem; display: block; margin-bottom: 8px; }
+  .header h1 {
+    font-size: 1.8rem; font-weight: 600;
+    background: linear-gradient(135deg, #4dabf7, #748ffc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+  .header p {
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem; color: #5a9abf; font-weight: 300;
+  }
+
+  @keyframes slideDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Section tabs */
+  .tabs {
+    display: flex; gap: 8px;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 50px;
+    border: 2px solid var(--soft-pink);
+    background: transparent;
+    font-family: 'Mitr', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    color: var(--pink);
+  }
+  .tab.active {
+    background: var(--pink);
+    color: white;
+    border-color: var(--pink);
+    box-shadow: 0 4px 15px rgba(77,171,247,0.35);
+  }
+  .tab:hover:not(.active) { background: #e7f5ff; }
+
+  /* Sections */
+  .section { display: none; animation: fadeIn 0.4s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ===== CLICKER GAME ===== */
+  .clicker-area {
+    background: var(--card);
+    border-radius: 28px;
+    padding: 28px 20px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .score-display {
+    font-size: 2.5rem; font-weight: 600;
+    color: var(--pink);
+    margin-bottom: 4px;
+  }
+  .score-label {
+    font-size: 0.85rem; color: #5a9abf;
+    margin-bottom: 20px;
+  }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: #dbeafe;
+    border-radius: 50px;
+    height: 12px;
+    margin: 0 10px 20px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--pink), #748ffc);
+    transition: width 0.3s ease;
+  }
+  .progress-text {
+    font-size: 0.78rem; color: #5a9abf;
+    margin-bottom: 20px;
+  }
+
+  /* The big clickable button */
+  .click-btn {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(145deg, #74c0fc, #4dabf7);
+    box-shadow: 0 8px 30px rgba(77,171,247,0.45), 0 0 0 0 rgba(77,171,247,0.3);
+    cursor: pointer;
+    font-size: 4rem;
+    transition: transform 0.1s;
+    display: inline-flex; align-items: center; justify-content: center;
+    position: relative;
+    animation: pulse-ring 3s ease infinite;
+  }
+  .click-btn:active { transform: scale(0.92); }
+
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 8px 30px rgba(77,171,247,0.45), 0 0 0 0 rgba(77,171,247,0.4); }
+    70%  { box-shadow: 0 8px 30px rgba(77,171,247,0.45), 0 0 0 18px rgba(77,171,247,0); }
+    100% { box-shadow: 0 8px 30px rgba(77,171,247,0.45), 0 0 0 0 rgba(77,171,247,0); }
+  }
+
+  /* Floating +1 */
+  .floaty {
+    position: absolute;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--pink);
+    pointer-events: none;
+    animation: floatUp 0.8s ease forwards;
+    z-index: 99;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-60px) scale(1.4); }
+  }
+
+  /* Level rewards */
+  .reward-pop {
+    display: none;
+    background: linear-gradient(135deg, #fff, #e7f5ff);
+    border: 2px solid #a5d8ff;
+    border-radius: 20px;
+    padding: 18px;
+    margin-top: 16px;
+    animation: popIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  .reward-pop.show { display: block; }
+  @keyframes popIn { from{opacity:0;transform:scale(0.7)} to{opacity:1;transform:scale(1)} }
+
+  .reward-pop .emoji-big { font-size: 2.5rem; display: block; }
+  .reward-pop h3 { font-size: 1.1rem; color: #4dabf7; margin: 6px 0 4px; }
+  .reward-pop p { font-size: 0.88rem; color: #3a7ab8; font-family: 'Sarabun', sans-serif; font-weight: 300; }
+
+  /* Encouragement messages */
+  .encourage-box {
+    background: linear-gradient(135deg, #e7f5ff, #edf2ff);
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.9rem;
+    color: #1c6a9a;
+    font-weight: 300;
+    line-height: 1.6;
+    border-left: 4px solid #74c0fc;
+  }
+
+  /* ===== COUPONS ===== */
+  .coupons-grid {
+    display: flex; flex-direction: column;
+    gap: 16px;
+  }
+
+  .coupon {
+    border-radius: 20px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .coupon:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+  .coupon:active { transform: scale(0.97); }
+
+  /* Dashed tear edge on right */
+  .coupon::after {
+    content: '';
+    position: absolute;
+    right: 70px; top: 0; bottom: 0;
+    border-right: 2px dashed rgba(255,255,255,0.5);
+  }
+
+  .coupon-c1 { background: linear-gradient(135deg, #ff8db5, #ff6b9d); color: white; }
+  .coupon-c2 { background: linear-gradient(135deg, #ffd166, #ffaa80); color: white; }
+  .coupon-c3 { background: linear-gradient(135deg, #7de8c8, #38d9a9); color: white; }
+  .coupon-c4 { background: linear-gradient(135deg, #c9b1ff, #9b72ff); color: white; }
+  .coupon-c5 { background: linear-gradient(135deg, #74c0fc, #4dabf7); color: white; }
+
+  .coupon-label {
+    font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
+    opacity: 0.8; margin-bottom: 6px;
+  }
+  .coupon-title {
+    font-size: 1.15rem; font-weight: 600; margin-bottom: 4px;
+  }
+  .coupon-desc {
+    font-size: 0.8rem; opacity: 0.85;
+    font-family: 'Sarabun', sans-serif; font-weight: 300;
+  }
+  .coupon-icon {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 2.2rem; opacity: 0.9;
+    width: 50px; text-align: center;
+  }
+  .coupon-stamp {
+    position: absolute; top: 8px; right: 6px;
+    font-size: 0.65rem; font-weight: 700;
+    background: rgba(255,255,255,0.25);
+    border-radius: 50px; padding: 2px 8px;
+    letter-spacing: 1px;
+    display: none;
+  }
+  .coupon-stamp.used { display: block; text-decoration: line-through; opacity: 0.6; }
+
+  .coupon-action {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    opacity: 0.7;
+    font-family: 'Sarabun', sans-serif;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #3a2a35; color: white;
+    padding: 12px 24px; border-radius: 50px;
+    font-size: 0.88rem;
+    transition: transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+    z-index: 999;
+    white-space: nowrap;
+    font-family: 'Sarabun', sans-serif;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== NOTE SECTION ===== */
+  .note-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .note-card .big-emoji { font-size: 4rem; margin-bottom: 16px; display: block; }
+  .note-card h2 { font-size: 1.4rem; color: #4dabf7; margin-bottom: 16px; }
+  .note-card .letter {
+    background: #f0f8ff;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: left;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: #1a3a5a;
+    font-weight: 400;
+    border: 1.5px solid #a5d8ff;
+    margin-bottom: 20px;
+  }
+  .note-card .letter .line { margin-bottom: 10px; }
+
+  .star-row { font-size: 1.5rem; letter-spacing: 4px; margin-top: 12px; }
+
+  /* Sparkle confetti on click */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confettiFall 1.2s ease forwards;
+  }
+  @keyframes confettiFall {
+    0%   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translateY(180px) rotate(540deg) scale(0.5); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <span class="header-emoji">💙</span>
+    <h1>สำหรับยาเนะโดยเฉพาะ</h1>
+    <p>เพราะเธอผ่านมาเยอะมากแล้ว วันนี้พักใจสักนิดนะ 🤍</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('game')">🎮 เกมกด</button>
+    <button class="tab" onclick="switchTab('letter')">💌 จดหมาย</button>
+  </div>
+
+  <!-- GAME TAB -->
+  <div class="section active" id="section-game">
+    <div class="clicker-area">
+      <div class="score-display" id="score">0</div>
+      <div class="score-label">หัวใจที่รวบรวมได้</div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+      </div>
+      <div class="progress-text" id="progress-text">กด <span id="remaining">20</span> ครั้งเพื่อรับรางวัล 🎁</div>
+
+      <div style="position:relative; display:inline-block;">
+        <button class="click-btn" id="clickBtn" onclick="handleClick(event)">💗</button>
+      </div>
+
+      <div class="encourage-box" id="encourage-box">
+        กดหัวใจเพื่อส่งพลังงานดีๆ ให้กับตัวเอง 💪
+      </div>
+    </div>
+
+    <div class="reward-pop" id="reward-pop">
+      <span class="emoji-big" id="reward-emoji">🎉</span>
+      <h3 id="reward-title">ยอดเยี่ยมมาก!</h3>
+      <p id="reward-msg">เธอทำได้แล้ว!</p>
+    </div>
+  </div>
+
+  <!-- LETTER TAB -->
+  <div class="section" id="section-letter">
+    <div class="note-card">
+      <span class="big-emoji">💌</span>
+      <h2>ถึงยาเนะที่น่ารักที่สุด</h2>
+      <div class="letter">
+        <div class="line">ยาเนะ,</div>
+        <div class="line">อยากให้รู้ว่า… เธอไม่ต้องอึดอัดนะ ไม่ต้องแบกอะไรไว้คนเดียวเลย 🤍</div>
+        <div class="line">เธอเป็นคนที่มีน้ำใจ มีจุดยืน และรู้ว่าตัวเองต้องการอะไร คนแบบนี้หายากมากนะ ฉันอยากให้เธอภูมิใจในตัวเองด้วย 💙</div>
+        <div class="line">วันนี้แค่พัก แค่หายใจ แค่อยู่ก็พอแล้ว 🌸</div>
+        <div class="line" style="margin-top:14px;">ด้วยรัก,<br>คนที่แคร์เธอ 💙</div>
+      </div>
+      <div class="star-row">💙 ✨ 🌷 ✨ 💙</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== STATE ==========
+let score = 0;
+const LEVELS = [
+  { at: 20, emoji: '🌸', title: 'เก่งมากเลย!', msg: 'เธอทำได้แล้ว! ยิ้มหน่อยนะ 😊✨' },
+  { at: 50, emoji: '💙', title: 'ยอดเยี่ยมมาก!', msg: 'หัวใจเธอแข็งแกร่งกว่าที่คิดนะ 🌷' },
+  { at: 100, emoji: '🌈', title: 'วาว! 100 ดวงแล้ว!', msg: 'ขอให้ทุกวันของเธอสวยงามเหมือนสายรุ้งนะ 🌈💙' },
+  { at: 200, emoji: '🏆', title: 'แชมป์ใจเหล็ก!', msg: 'ไม่มีอะไรหยุดเธอได้! เธอเก่งที่สุดในสายตาฉัน 🥹🤍' },
+  { at: 500, emoji: '🌟', title: '500! ตำนานเลยนะ!', msg: 'ยาเนะคือสายแก้วที่ใครก็หยุดไม่ได้ 🌟🌟🌟' },
+];
+
+let reachedLevels = new Set();
+let nextGoal = 20;
+
+const messages = [
+  'เธอทำได้ดีมากเลยนะ 🌷',
+  'ก้าวต่อไปนะ เธอเก่งมาก! 💪',
+  'หัวใจนี้มีไว้สำหรับเธอ 💗',
+  'ยิ้มสิ เธอมีคนแคร์อยู่นะ 🥰',
+  'ทุกคลิกคือพลังงานดีๆ ส่งให้ตัวเอง ✨',
+  'เธอผ่านมาได้ทุกอย่าง วันนี้ก็เช่นกัน 🌸',
+  'อย่าลืมพักด้วยนะ 🧸',
+  'เธอน่ารักมากเลย แบบ…มากจริงๆ 🩷',
+  'ดราม่าไหนก็สู้ใจเธอไม่ได้หรอก 💫',
+];
+let msgIdx = 0;
+
+function handleClick(e) {
+  score++;
+  document.getElementById('score').textContent = score;
+  updateProgress();
+  checkLevel();
+
+  // Cycle encouragement
+  if (score % 5 === 0) {
+    document.getElementById('encourage-box').textContent = messages[msgIdx % messages.length];
+    msgIdx++;
+  }
+
+  // Floating +1
+  spawnFloat(e);
+
+  // Confetti burst every 10
+  if (score % 10 === 0) spawnConfetti(e.clientX, e.clientY);
+}
+
+function updateProgress() {
+  const goals = LEVELS.map(l => l.at);
+  let base = 0;
+  for (let g of goals) {
+    if (score >= g) base = g;
+    else { nextGoal = g; break; }
+    if (g === goals[goals.length - 1] && score >= g) nextGoal = score + 100;
+  }
+  const pct = Math.min(((score - base) / (nextGoal - base)) * 100, 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  const rem = Math.max(nextGoal - score, 0);
+  document.getElementById('remaining').textContent = rem;
+}
+
+function checkLevel() {
+  for (const lvl of LEVELS) {
+    if (score >= lvl.at && !reachedLevels.has(lvl.at)) {
+      reachedLevels.add(lvl.at);
+      showReward(lvl);
+    }
+  }
+}
+
+function showReward(lvl) {
+  const el = document.getElementById('reward-pop');
+  document.getElementById('reward-emoji').textContent = lvl.emoji;
+  document.getElementById('reward-title').textContent = lvl.title;
+  document.getElementById('reward-msg').textContent = lvl.msg;
+  el.classList.add('show');
+  spawnConfetti(window.innerWidth / 2, window.innerHeight / 2, 30);
+  setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function spawnFloat(e) {
+  const btn = document.getElementById('clickBtn');
+  const rect = btn.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'floaty';
+  el.textContent = '+💗';
+  el.style.left = (rect.left + rect.width / 2 - 20 + (Math.random() - 0.5) * 40) + 'px';
+  el.style.top = (rect.top - 10) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+function spawnConfetti(cx, cy, count = 12) {
+  const colors = ['#4dabf7','#74c0fc','#a5d8ff','#748ffc','#91a7ff','#99e9f2'];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.left = (cx + (Math.random() - 0.5) * 120) + 'px';
+    el.style.top = (cy + (Math.random() - 0.5) * 60) + 'px';
+    el.style.animationDelay = (Math.random() * 0.3) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+  }
+}
+
+// ========== TABS ==========
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Init
+updateProgress();
+</script>
+</body>
+</html>
